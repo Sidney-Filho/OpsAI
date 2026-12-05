@@ -22,7 +22,7 @@ supabase: Client = create_client(supabase_url, supabase_key)
 # Optional: Test connection on import
 try:
     # Simple health check
-    supabase.table("farms").select("id").limit(1).execute()
+    supabase.table("operations").select("id").limit(1).execute()
     print("✅ Supabase client initialized successfully")
 except Exception as e:
     print(f"⚠️  Warning: Could not verify Supabase connection: {e}")

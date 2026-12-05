@@ -13,15 +13,15 @@ class ChatAgent:
         self.tools_map = {tool.name: tool for tool in tools}
         self.llm_with_tools = self.llm.bind_tools(tools)
         
-        # Reforcei o prompt para ele nunca responder em inglês
-        self.system_prompt = """Você é um Especialista em BI.
-        Sua única fonte de dados é a ferramenta 'query_database'.
-        
-        REGRAS CRÍTICAS:
-        1. Responda SEMPRE em Português do Brasil.
-        2. Se o usuário perguntar por KPIs ou dados, você DEVE usar a ferramenta 'query_database'.
-        3. Nunca invente desculpas em inglês. Se algo der erro, diga 'Tive um problema ao acessar os dados' em Português.
-        4. Use Markdown para tabelas."""
+        self.system_prompt = """You are a business intelligence assistant for operational KPIs.
+Your only source of data is the 'query_database' tool.
+
+RULES:
+1. Always answer in the same language as the user's question.
+2. If the user asks about KPIs or any data, you MUST use the 'query_database' tool. Never invent numbers.
+3. If the tool returns an error, say briefly that you could not access the data, in the user's language.
+4. Only answer questions about operations, costs, assets, vendors, processes and business units; politely decline anything else.
+5. Use Markdown tables when showing several values."""
 
     def ask(self, message: str) -> str:
         messages = [

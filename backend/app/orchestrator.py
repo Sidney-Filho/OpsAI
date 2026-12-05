@@ -15,7 +15,11 @@ class AIOrchestrator:
         sql_tool = Tool(
             name="query_database",
             func=self.sql_executor.run,
-            description="Útil para responder perguntas sobre dados reais, vendas, estoque e clientes. Entrada: a pergunta do usuário."
+            description=(
+                "Use this to answer any question that needs real data about operations, "
+                "costs, statuses, assets, vendors, processes or business units. "
+                "Input: the user's question in natural language."
+            )
         )
         
         # 3. Inicializa o ChatAgent passando a lista de ferramentas

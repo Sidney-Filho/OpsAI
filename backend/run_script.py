@@ -2,11 +2,11 @@ from app.data import database
 
 if __name__ == "__main__":
     print("=" * 50)
-    print("  SMARTOPS AI - DATABASE")
+    print("  OPSAI - DATABASE SEED")
     print("=" * 50)
 
     response = input(
-        "\n⚠️  This will insert sample data into the SmartOps AI database.\nContinue? (yes/no): "
+        "\n⚠️  This will insert sample data into the OpsAI database.\nContinue? (yes/no): "
     )
 
     if response.lower() in ["yes", "y", "s", "sim"]:
