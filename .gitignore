@@ -41,3 +41,15 @@ yarn-error.log*
 next-env.d.ts
 
 .venv
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# env
+.env
+.env*.local
+
+# supabase cli
+supabase/.temp/

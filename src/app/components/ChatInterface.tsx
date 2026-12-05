@@ -5,6 +5,8 @@ import axios from 'axios';
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
 
 type Message = {
   id: string;
@@ -214,7 +216,7 @@ export default function ChatInterface() {
     try {
       
       // Envia a mensagem e o nome do usuário para o backend
-      const response = await axios.post('http://localhost:8000/chat', {
+      const response = await axios.post(`${API_URL}/chat`, {
         message: inputText
       });
 

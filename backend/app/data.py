@@ -114,7 +114,7 @@ def generate_operations(
 # DATABASE
 # =========================
 def database():
-    print("🚀 Seeding SmartOps AI database...")
+    print("🚀 Seeding OpsAI database...")
 
     try:
         # 1️⃣ Business Units
@@ -145,7 +145,7 @@ def database():
         )
         response = supabase.table("operations").insert(operations).execute()
 
-        print("✅ SmartOps AI database seeded successfully")
+        print("✅ OpsAI database seeded successfully")
 
     except Exception as e:
         print(f"❌ Error during seeding: {e}")
