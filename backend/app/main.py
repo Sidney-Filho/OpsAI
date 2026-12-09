@@ -3,37 +3,37 @@ from typing import Optional, Any
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-# Ajuste o import para onde seu orchestrator estiver de fato
 from app.orchestrator import AIOrchestrator 
 
 load_dotenv()
 
-# Variável global para o singleton do agente
+# Global singleton for the agent
 agent: Optional[AIOrchestrator] = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Gerencia o ciclo de vida da aplicação (Substitui o startup_event)"""
+    """Manages the app lifecycle (replaces startup_event)."""
     global agent
     try:
-        print("🚀 Inicializando AI Orchestrator...")
+        print("🚀 Initializing AI Orchestrator...")
         agent = AIOrchestrator()
-        print("✅ AI Agent pronto para uso")
+        print("✅ AI agent ready")
         yield
     except Exception as e:
-        print(f"❌ Erro crítico na inicialização: {e}")
+        print(f"❌ Critical error during startup: {e}")
         raise e
     finally:
-        # Aqui você fecharia conexões se necessário
+        # Close connections here if needed
         print("Shutting down...")
 
 app = FastAPI(
     title="Business Intelligence AI API",
-    description="API para KPIs e análise de dados usando Agentes LangChain",
+    description="API for operational KPIs and data analysis using LangChain agents",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -67,11 +67,16 @@ async def health_check():
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     if agent is None:
-        raise HTTPException(status_code=503, detail="Agente não inicializado")
+        raise HTTPException(status_code=503, detail="Agent not initialized")
 
     try:
-        # A mágica acontece aqui: o handle_message agora usa Tools internamente
-        response = agent.handle_message(request.message)
+        # handle_message is synchronous: it makes several HTTP calls to the
+        # LLM (Groq) and the database, which can take seconds. Calling it
+        # directly inside an "async" function would block the event loop and
+        # freeze the whole server (no other request, not even /health, would
+        # be served). run_in_threadpool runs it in a worker thread and frees
+        # the event loop while we wait for the result.
+        response = await run_in_threadpool(agent.handle_message, request.message)
 
         return ChatResponse(
             response=response,
@@ -79,9 +84,9 @@ async def chat(request: ChatRequest):
         )
 
     except Exception as e:
-        print(f"❌ Erro no processamento da mensagem: {e}")
+        print(f"❌ Error processing message: {e}")
         return ChatResponse(
-            response="Desculpe, tive um problema ao processar sua consulta.",
+            response="Sorry, something went wrong while processing your question.",
             success=False,
             error=str(e)
         )

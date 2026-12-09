@@ -36,22 +36,22 @@ function DeleteModal({ isOpen, chatToDelete, onConfirm, onCancel }: DeleteModalP
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg p-6 max-w-sm w-full">
-        <h3 className="text-black text-lg font-semibold mb-4">Deletar Chat</h3>
+        <h3 className="text-black text-lg font-semibold mb-4">Delete chat</h3>
         <p className="text-gray-600 mb-6">
-          Tem certeza que deseja deletar <strong>{chatToDelete.preview}</strong>? Você não pode reverter esta ação.
+          Are you sure you want to delete <strong>{chatToDelete.preview}</strong>? This action cannot be undone.
         </p>
         <div className="flex space-x-3 justify-end">
           <button
             onClick={onCancel}
             className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            Cancelar
+            Cancel
           </button>
           <button
             onClick={onConfirm}
             className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
           >
-            Deletar
+            Delete
           </button>
         </div>
       </div>
@@ -80,9 +80,10 @@ const FormattedTime = ({ date }: { date: Date }) => {
   })}</span>;
 };
 
-// Função para detectar o nome do usuário em uma mensagem
+// Detects the user's name when they introduce themselves (English or Portuguese)
 const extractUserName = (message: string): string | null => {
   const patterns = [
+    /(?:my\s+name\s+is|call\s+me)\s+([A-Z][a-zÀ-ú]+)/i,
     /(?:me\s+chamo|meu\s+nome\s+(?:é|e)|sou\s+(?:o|a))\s+([A-Z][a-zÀ-ú]+)/i,
     /(?:pode\s+me\s+chamar\s+de)\s+([A-Z][a-zÀ-ú]+)/i,
     /(?:meu\s+nome\s+(?:é|e))\s+([A-Z][a-zÀ-ú]+)/i
@@ -113,7 +114,7 @@ export default function ChatInterface() {
   const [userName, setUserName] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll para a última mensagem
+  // Auto-scroll to the latest message
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -122,7 +123,7 @@ export default function ChatInterface() {
     scrollToBottom();
   }, [currentChat.messages, isLoading]);
 
-  // Carregar o nome do usuário do localStorage quando o componente é montado
+  // Load the user's name from localStorage when the component mounts
   useEffect(() => {
     const savedName = localStorage.getItem('userName');
     if (savedName) {
@@ -153,7 +154,7 @@ export default function ChatInterface() {
 
     const newChat = {
       id: generateId(),
-      preview: 'Novo Chat',
+      preview: 'New Chat',
       timestamp: new Date(),
       messages: [],
       userName: userName
@@ -187,12 +188,12 @@ export default function ChatInterface() {
     e.preventDefault();
     if (!inputText.trim() || isLoading) return;
 
-    // Verificar se o usuário está se apresentando e extrair nome
+    // Check whether the user is introducing themselves and extract the name
     const detectedName = extractUserName(inputText);
     if (detectedName) {
       setUserName(detectedName);
       localStorage.setItem('userName', detectedName);
-      console.log('Nome do usuário salvo:', detectedName);
+      console.log('Saved user name:', detectedName);
     }
 
     const userMessage: Message = {
@@ -215,14 +216,14 @@ export default function ChatInterface() {
 
     try {
       
-      // Envia a mensagem e o nome do usuário para o backend
+      // Send the message to the backend
       const response = await axios.post(`${API_URL}/chat`, {
         message: inputText
       });
 
       console.log('Resposta recebida:', response.data);
 
-      // A resposta do backend vem como { response: string }
+      // The backend replies with { response: string }
       if (response.data.response) {
         const aiMessage: Message = {
           id: generateId(),
@@ -236,14 +237,14 @@ export default function ChatInterface() {
           messages: [...prev.messages, aiMessage]
         }));
       } else {
-        throw new Error('Resposta inválida do servidor');
+        throw new Error('Invalid response from server');
       }
     } catch (error) {
-      console.error('Erro ao enviar mensagem:', error);
+      console.error('Error sending message:', error);
       
       const errorMessage: Message = {
         id: generateId(),
-        text: "Desculpe, houve um erro ao conectar com o servidor. Por favor, tente novamente.",
+        text: "Sorry, there was an error connecting to the server. Please try again.",
         sender: 'ai',
         timestamp: new Date()
       };
@@ -266,7 +267,7 @@ export default function ChatInterface() {
         onCancel={() => setChatToDelete(null)}
       />
 
-      {/* Overlay para mobile */}
+      {/* Mobile overlay */}
       {isSidebarOpen && (
         <div 
           className="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden"
@@ -274,7 +275,7 @@ export default function ChatInterface() {
         />
       )}
 
-      {/* Barra lateral */}
+      {/* Sidebar */}
       <div
         className={`fixed lg:relative inset-y-0 left-0 w-64 bg-gray-50 border-r border-gray-200 p-4 transform transition-transform duration-200 ease-in-out ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -289,7 +290,7 @@ export default function ChatInterface() {
 
         {userName && (
           <div className="mb-4 p-3 bg-blue-50 rounded-lg text-sm text-gray-700">
-            <span className="font-medium">Olá, {userName}!</span>
+            <span className="font-medium">Hi, {userName}!</span>
           </div>
         )}
 
@@ -337,9 +338,9 @@ export default function ChatInterface() {
         </div>
       </div>
 
-      {/* Conteúdo principal */}
+      {/* Main content */}
       <div className="flex-1 flex flex-col bg-white">
-        {/* Header com Menu Hamburger */}
+        {/* Header with hamburger menu */}
         <div className="p-4 border-b border-gray-200 flex items-center">
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
@@ -360,24 +361,24 @@ export default function ChatInterface() {
             </svg>
           </button>
 
-          <h1 className="text-xl font-semibold text-gray-800">AI Analytics Assistant</h1>
+          <h1 className="text-xl font-semibold text-gray-800">OpsAI</h1>
           
           {userName && (
             <span className="ml-auto text-sm text-gray-600">
-              Olá, {userName}
+              Hi, {userName}
             </span>
           )}
         </div>
 
-        {/* Mensagens */}
+        {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {currentChat.messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center text-gray-500">
-              <h2 className="text-xl font-medium mb-2">Bem-vindo ao Assistente de Inseminação</h2>
+              <h2 className="text-xl font-medium mb-2">Welcome to OpsAI</h2>
               <p className="max-w-md">
                 {userName 
-                  ? `Olá ${userName}! Como posso ajudar você hoje?` 
-                  : "Para uma experiência personalizada, por favor se apresente (exemplo: 'Me chamo João')"}
+                  ? `Hi ${userName}! How can I help you today?` 
+                  : "For a personalized experience, introduce yourself (e.g. 'My name is John')"}
               </p>
             </div>
           )}
@@ -421,14 +422,14 @@ export default function ChatInterface() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input de formulário */}
+        {/* Message input */}
         <form onSubmit={handleSubmit} className="border-t border-gray-200 p-4">
           <div className="flex space-x-2">
             <input
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder={userName ? "Digite sua mensagem..." : "Diga seu nome ou faça uma pergunta..."}
+              placeholder={userName ? "Type your message..." : "Tell me your name or ask a question..."}
               className="text-black flex-1 p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               disabled={isLoading}
             />
