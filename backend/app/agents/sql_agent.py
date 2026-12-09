@@ -24,7 +24,10 @@ class SQLAgent:
             verbose=False,
             max_iterations=5, # Aumentei um pouco para queries complexas
             max_execution_time=20,
-            early_stopping_method="generate"
+            # "force" é o único método suportado pelo agente "openai-tools".
+            # "generate" só existe no agente antigo baseado em texto (ReAct) e,
+            # aqui, levantava ValueError justamente quando o limite era atingido.
+            early_stopping_method="force",
         )
 
     def run(self, question: str) -> str:
@@ -34,6 +37,15 @@ class SQLAgent:
         """
         try:
             response = self.agent.invoke({"input": question})
-            return response.get("output", str(response))
+            output = response.get("output", str(response))
+            # Com "force", ao estourar max_iterations/max_execution_time o
+            # LangChain devolve uma frase fixa em inglês ("Agent stopped due to
+            # ..."). Trocamos por uma mensagem clara para o ChatAgent repassar.
+            if output.startswith("Agent stopped"):
+                return (
+                    "Erro ao consultar o banco de dados: a consulta ficou complexa demais "
+                    "e atingiu o limite de passos ou de tempo sem chegar a uma resposta."
+                )
+            return output
         except Exception as e:
             return f"Erro ao consultar o banco de dados: {str(e)}"

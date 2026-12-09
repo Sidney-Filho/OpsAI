@@ -1,5 +1,5 @@
 import os
-from langchain_core.tools import Tool
+from langchain_core.tools import StructuredTool
 from app.agents.chat_agent import ChatAgent
 from app.agents.sql_agent import SQLAgent
 
@@ -12,13 +12,17 @@ class AIOrchestrator:
         
         # 2. Define a ferramenta de banco de dados
         # A 'description' é o que diz ao ChatAgent QUANDO usar essa ferramenta
-        sql_tool = Tool(
+        # StructuredTool lê a assinatura de SQLAgent.run(question: str) e cria
+        # um schema com um argumento chamado "question". Com o Tool simples, o
+        # argumento se chamava "__arg1", um nome genérico que o código do
+        # ChatAgent não lia (veja chat_agent.py).
+        sql_tool = StructuredTool.from_function(
             name="query_database",
             func=self.sql_executor.run,
             description=(
                 "Use this to answer any question that needs real data about operations, "
                 "costs, statuses, assets, vendors, processes or business units. "
-                "Input: the user's question in natural language."
+                "Input 'question': a clear, self-contained question in natural language."
             )
         )
         

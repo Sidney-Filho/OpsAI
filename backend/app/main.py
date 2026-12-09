@@ -3,6 +3,7 @@ from typing import Optional, Any
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
@@ -70,8 +71,13 @@ async def chat(request: ChatRequest):
         raise HTTPException(status_code=503, detail="Agente não inicializado")
 
     try:
-        # A mágica acontece aqui: o handle_message agora usa Tools internamente
-        response = agent.handle_message(request.message)
+        # handle_message é síncrono: faz várias chamadas HTTP ao LLM (Groq) e
+        # ao banco, que podem levar segundos. Chamá-lo direto dentro de uma
+        # função "async" travaria o event loop e o servidor inteiro ficaria
+        # parado (nenhuma outra requisição, nem /health, seria atendida).
+        # run_in_threadpool executa a função em uma thread separada e libera o
+        # event loop enquanto esperamos a resposta.
+        response = await run_in_threadpool(agent.handle_message, request.message)
 
         return ChatResponse(
             response=response,

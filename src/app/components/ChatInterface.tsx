@@ -360,7 +360,7 @@ export default function ChatInterface() {
             </svg>
           </button>
 
-          <h1 className="text-xl font-semibold text-gray-800">AI Analytics Assistant</h1>
+          <h1 className="text-xl font-semibold text-gray-800">OpsAI</h1>
           
           {userName && (
             <span className="ml-auto text-sm text-gray-600">
@@ -373,7 +373,7 @@ export default function ChatInterface() {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {currentChat.messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center text-gray-500">
-              <h2 className="text-xl font-medium mb-2">Bem-vindo ao Assistente de Inseminação</h2>
+              <h2 className="text-xl font-medium mb-2">Bem-vindo ao OpsAI</h2>
               <p className="max-w-md">
                 {userName 
                   ? `Olá ${userName}! Como posso ajudar você hoje?` 
