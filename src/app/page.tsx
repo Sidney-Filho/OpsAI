@@ -1,10 +1,5 @@
-import ChatInterface from './components/ChatInterface';
-
+import ChatApp from "@/components/chat/ChatApp";
 
 export default function Home() {
-  return (
-    <div>
-      <ChatInterface />
-    </div>
-  );
+  return <ChatApp />;
 }
