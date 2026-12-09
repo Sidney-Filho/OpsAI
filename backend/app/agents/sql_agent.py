@@ -6,7 +6,7 @@ import os
 
 class SQLAgent:
     def __init__(self, db_uri: str):
-        # Temperatura 0 é crucial para precisão em SQL
+        # Temperature 0 is key for accurate SQL
         self.llm = ChatGroq(
             model="qwen/qwen3-32b",
             temperature=0,
@@ -16,36 +16,36 @@ class SQLAgent:
         self.db = SQLDatabase.from_uri(db_uri)
         self.toolkit = SQLDatabaseToolkit(db=self.db, llm=self.llm)
 
-        # Configuração do agente especializado em banco de dados
+        # Agent specialized in querying the database
         self.agent = create_sql_agent(
             llm=self.llm,
             toolkit=self.toolkit,
             agent_type="openai-tools",
             verbose=False,
-            max_iterations=5, # Aumentei um pouco para queries complexas
+            max_iterations=5, # a bit higher to allow complex queries
             max_execution_time=20,
-            # "force" é o único método suportado pelo agente "openai-tools".
-            # "generate" só existe no agente antigo baseado em texto (ReAct) e,
-            # aqui, levantava ValueError justamente quando o limite era atingido.
+            # "force" is the only method the "openai-tools" agent supports.
+            # "generate" only exists on the legacy text-based (ReAct) agent;
+            # here it raised ValueError exactly when the limit was reached.
             early_stopping_method="force",
         )
 
     def run(self, question: str) -> str:
         """
-        Este método será o 'coração' da sua Tool.
-        Ele recebe a pergunta, gera o SQL, executa e retorna o resultado.
+        Core of the query_database tool: takes a question, writes the SQL,
+        runs it and returns the result.
         """
         try:
             response = self.agent.invoke({"input": question})
             output = response.get("output", str(response))
-            # Com "force", ao estourar max_iterations/max_execution_time o
-            # LangChain devolve uma frase fixa em inglês ("Agent stopped due to
-            # ..."). Trocamos por uma mensagem clara para o ChatAgent repassar.
+            # With "force", when max_iterations/max_execution_time is hit
+            # LangChain returns a fixed sentence ("Agent stopped due to ...").
+            # Replace it with a clear message for the ChatAgent to relay.
             if output.startswith("Agent stopped"):
                 return (
-                    "Erro ao consultar o banco de dados: a consulta ficou complexa demais "
-                    "e atingiu o limite de passos ou de tempo sem chegar a uma resposta."
+                    "Error querying the database: the query was too complex and hit "
+                    "the step or time limit before reaching an answer."
                 )
             return output
         except Exception as e:
-            return f"Erro ao consultar o banco de dados: {str(e)}"
+            return f"Error querying the database: {str(e)}"

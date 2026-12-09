@@ -7,7 +7,7 @@ class ChatAgent:
     def __init__(self, tools):
         self.llm = ChatGroq(
             model="qwen/qwen3-32b",
-            temperature=0.1, # Reduzi para 0.1 para ser mais focado em fatos
+            temperature=0.1, # low temperature keeps answers factual
             api_key=os.getenv("GROQ_API_KEY")
         )
         self.tools_map = {tool.name: tool for tool in tools}
@@ -25,11 +25,11 @@ RULES:
 
     @staticmethod
     def _extract_question(args: dict, fallback: str) -> str:
-        """Pega a pergunta que o LLM mandou para a ferramenta.
+        """Get the question the LLM sent to the tool.
 
-        Procura primeiro pelo nome do schema ("question") e por nomes comuns
-        que modelos às vezes usam. Se nada vier, usa o primeiro valor de texto
-        não vazio e, só em último caso, a mensagem original do usuário.
+        Looks for the schema's name ("question") first, then for common names
+        models sometimes use. If none is there, takes the first non-empty
+        string value, and only as a last resort the user's original message.
         """
         for key in ("question", "__arg1", "input", "query"):
             value = args.get(key)
@@ -46,10 +46,10 @@ RULES:
             HumanMessage(content=message)
         ]
         
-        # 1. Primeira tentativa
+        # 1. First call
         response = self.llm_with_tools.invoke(messages)
         
-        # 2. Se o modelo pedir ferramenta
+        # 2. If the model asks for a tool
         if response.tool_calls:
             messages.append(response)
             
@@ -58,26 +58,26 @@ RULES:
                 tool_to_call = self.tools_map.get(tool_name)
                 
                 if tool_to_call:
-                    # O LLM decide o texto que vai para a ferramenta (às vezes
-                    # reformulando a pergunta do usuário). Esse texto chega em
-                    # tool_call["args"], com o nome definido no schema da tool.
+                    # The LLM decides what text goes to the tool (often a
+                    # rewritten, self-contained version of the user's question).
+                    # It arrives in tool_call["args"] under the schema's name.
                     query_for_sql = self._extract_question(tool_call["args"], message)
 
-                    # Chama o SQLAgent com a pergunta escolhida pelo LLM
+                    # Call the SQLAgent with the question the LLM chose
                     result = tool_to_call.invoke({"question": query_for_sql})
                 else:
-                    result = f"Ferramenta desconhecida: {tool_call['name']}"
+                    result = f"Unknown tool: {tool_call['name']}"
 
-                # Toda tool_call precisa de um ToolMessage de resposta,
-                # senão a segunda chamada ao LLM falha.
+                # Every tool_call needs a matching ToolMessage, otherwise
+                # the second LLM call is rejected.
                 messages.append(ToolMessage(
                     content=str(result),
                     tool_call_id=tool_call["id"]
                 ))
             
-            # 3. Resposta final humanizada
+            # 3. Final, human-friendly answer
             response = self.llm_with_tools.invoke(messages)
         
-        # Limpeza de tags <think>
+        # Strip <think> tags
         clean_content = re.sub(r'<think>.*?</think>', '', response.content, flags=re.DOTALL).strip()
         return clean_content

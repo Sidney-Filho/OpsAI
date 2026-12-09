@@ -7,15 +7,15 @@ class AIOrchestrator:
     def __init__(self):
         db_uri = os.getenv("SUPABASE_DB_URI")
         
-        # 1. Instancia o executor de SQL
+        # 1. Create the SQL executor
         self.sql_executor = SQLAgent(db_uri)
         
-        # 2. Define a ferramenta de banco de dados
-        # A 'description' é o que diz ao ChatAgent QUANDO usar essa ferramenta
-        # StructuredTool lê a assinatura de SQLAgent.run(question: str) e cria
-        # um schema com um argumento chamado "question". Com o Tool simples, o
-        # argumento se chamava "__arg1", um nome genérico que o código do
-        # ChatAgent não lia (veja chat_agent.py).
+        # 2. Define the database tool.
+        # The 'description' is what tells the ChatAgent WHEN to use this tool.
+        # StructuredTool reads the signature SQLAgent.run(question: str) and
+        # builds a schema with one argument named "question". With a plain
+        # Tool the argument was called "__arg1", a generic name the ChatAgent
+        # code never read (see chat_agent.py).
         sql_tool = StructuredTool.from_function(
             name="query_database",
             func=self.sql_executor.run,
@@ -26,13 +26,12 @@ class AIOrchestrator:
             )
         )
         
-        # 3. Inicializa o ChatAgent passando a lista de ferramentas
+        # 3. Create the ChatAgent with the list of tools
         self.chat_agent = ChatAgent(tools=[sql_tool])
 
     def handle_message(self, message: str) -> str:
         """
-        O fluxo agora é automático:
-        O ChatAgent recebe a mensagem -> Decide se precisa da Tool -> 
-        Chama o SQLAgent -> Formata a resposta final.
+        The ChatAgent receives the message, decides whether it needs the
+        tool, calls the SQLAgent if so, and writes the final answer.
         """
         return self.chat_agent.ask(message)
