@@ -6,7 +6,7 @@ Ask questions about your operations in plain language and get answers computed f
 > "Which vendor has the highest average cost per operation?"
 > "How many operations are still in progress per business unit?"
 
-<!-- Add a GIF or screenshot of the chat here: ![OpsAI demo](docs/demo.gif) -->
+![OpsAI answering a question with a data table](docs/screenshot-answer.png)
 
 ## How it works
 

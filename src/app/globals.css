@@ -2,20 +2,132 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens.
+ * A cool, low-glare palette for long reading sessions, with one warm
+ * "signal" color reserved for things that need attention: the agent
+ * working, keyboard focus, the active chat.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --fog: #e6ebee; /* app background */
+  --paper: #f8fafb; /* reading / input surfaces */
+  --ink: #142430; /* text and the sidebar */
+  --ink-soft: #1e3240; /* hover surfaces on the sidebar */
+  --ink-line: #2c4352; /* dividers on the sidebar */
+  --slate: #5a6b78; /* secondary text */
+  --line: #cbd4da; /* dividers on light surfaces */
+  --signal: #f0a030; /* attention: loading, focus, active */
+  --ok: #2f8f6b; /* agent online */
+  --alert: #c2412d; /* errors and destructive actions */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fog);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+/* One focus style for the whole app, visible on both light and dark surfaces. */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /*
+   * Styles for the Markdown the agent returns.
+   * We write these by hand instead of adding @tailwindcss/typography,
+   * because answers here are mostly short paragraphs, lists and data tables,
+   * and tables deserve special care (aligned numbers, scrolling on mobile).
+   */
+  .answer {
+    @apply text-[1.0625rem] leading-[1.7] text-ink;
+  }
+  .answer > * + * {
+    @apply mt-4;
+  }
+  .answer strong {
+    @apply font-semibold;
+  }
+  .answer ul {
+    @apply list-disc pl-5 space-y-1;
+  }
+  .answer ol {
+    @apply list-decimal pl-5 space-y-1;
+  }
+  .answer a {
+    @apply underline decoration-signal decoration-2 underline-offset-2;
+  }
+  .answer h1,
+  .answer h2,
+  .answer h3 {
+    @apply font-display font-semibold text-lg leading-snug;
+  }
+  .answer code {
+    @apply font-mono text-[0.9em] bg-paper border border-line rounded px-1 py-0.5;
+  }
+  .answer pre {
+    @apply bg-ink text-paper rounded-lg p-4 overflow-x-auto text-sm;
+  }
+  .answer pre code {
+    @apply bg-transparent border-0 p-0 text-inherit;
+  }
+  /* Tables: the wrapper scrolls on small screens, the numbers line up. */
+  .answer .table-wrap {
+    @apply overflow-x-auto rounded-lg border border-line bg-paper;
+  }
+  .answer table {
+    @apply w-full border-collapse text-[0.9375rem];
+    font-variant-numeric: tabular-nums;
+  }
+  .answer th {
+    @apply text-left font-semibold text-slate px-4 py-2.5 border-b border-line whitespace-nowrap;
+  }
+  .answer td {
+    @apply px-4 py-2.5 border-b border-line align-top;
+  }
+  .answer tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+/* The "agent is working" scan bar under a pending question. */
+@keyframes scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-scan {
+  animation: scan 1.4s ease-in-out infinite;
+}
+
+.animate-rise {
+  animation: rise 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan,
+  .animate-rise {
+    animation: none;
+  }
 }
