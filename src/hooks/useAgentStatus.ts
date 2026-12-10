@@ -7,9 +7,9 @@ export type AgentStatus = "checking" | "online" | "offline";
 
 /**
  * Asks the backend's /health endpoint whether the agent is ready,
- * and checks again every 30 seconds so the indicator stays honest.
+ * and checks again every intervalMS milliseconds (30s by default, minimum 5s). Returns "checking" while the first request is in flight.
  */
-export function useAgentStatus(): AgentStatus {
+export function useAgentStatus(intervalMs = 30_000): AgentStatus {
   const [status, setStatus] = useState<AgentStatus>("checking");
 
   useEffect(() => {
@@ -26,12 +26,13 @@ export function useAgentStatus(): AgentStatus {
     };
 
     check();
-    const interval = setInterval(check, 30_000);
+    const safeInterval = Number.isFinite(intervalMs) ? Math.max(intervalMs, 5_000) : 30_000;
+    const interval = setInterval(check, safeInterval);
     return () => {
       cancelled = true;
       clearInterval(interval);
     };
-  }, []);
+  }, [intervalMs]);
 
   return status;
 }
