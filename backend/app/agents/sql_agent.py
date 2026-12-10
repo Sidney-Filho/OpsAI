@@ -8,7 +8,7 @@ class SQLAgent:
     def __init__(self, db_uri: str):
         # Temperature 0 is key for accurate SQL
         self.llm = ChatGroq(
-            model="qwen/qwen3-32b",
+            model="openai/gpt-oss-120b",
             temperature=0,
             api_key=os.getenv("GROQ_API_KEY")
         )
