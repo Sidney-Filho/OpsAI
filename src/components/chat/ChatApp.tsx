@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
-import type { Chat, Message } from "@/lib/types";
+import type { Chat, ChatResponse, Message } from "@/lib/types";
 import { API_URL, createChat, extractUserName, generateId } from "@/lib/chat-utils";
 import { useAgentStatus } from "@/hooks/useAgentStatus";
 import Sidebar from "./Sidebar";
@@ -103,22 +103,33 @@ export default function ChatApp() {
     setIsLoading(true);
 
     try {
-      // The backend replies with { response: string, success: boolean }
-      const { data } = await axios.post(`${API_URL}/chat`, { message: text });
+      // The backend replies with { response: string, success: boolean, error?: string }
+      const { data } = await axios.post<ChatResponse>(`${API_URL}/chat`, { message: text });
       if (!data.response) throw new Error("Invalid response from server");
+
+      // success: false means the server was reached but failed to answer
+      // (LLM or database error). Its response is a fallback notice, not an
+      // answer, so show it in the error style.
+      if (!data.success && data.error) console.error("Server error:", data.error);
 
       const aiMessage: Message = {
         id: generateId(),
         text: data.response,
         sender: "ai",
         timestamp: new Date(),
+        isError: !data.success,
       };
       setCurrentChat((prev) => ({ ...prev, messages: [...prev.messages, aiMessage] }));
     } catch (error) {
       console.error("Error sending message:", error);
+      // A response with an HTTP status (e.g. 503 while the agent starts up)
+      // means the server is running; no response at all means it's unreachable.
+      const reachedServer = axios.isAxiosError(error) && error.response !== undefined;
       const errorMessage: Message = {
         id: generateId(),
-        text: `Couldn't reach the OpsAI server at ${API_URL}. Check that the backend is running, then ask again.`,
+        text: reachedServer
+          ? "The OpsAI server couldn't answer right now. Wait a moment, then ask again."
+          : `Couldn't reach the OpsAI server at ${API_URL}. Check that the backend is running, then ask again.`,
         sender: "ai",
         timestamp: new Date(),
         isError: true,

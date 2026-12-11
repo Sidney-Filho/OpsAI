@@ -14,3 +14,10 @@ export type Chat = {
   messages: Message[];
   userName?: string;
 };
+
+// Shape of the backend's POST /chat reply (ChatResponse in backend/app/main.py).
+export type ChatResponse = {
+  response: string;
+  success: boolean;
+  error?: string | null;
+};
