@@ -35,7 +35,7 @@ FastAPI ──► AIOrchestrator
 3. The **SQL Agent** inspects the database schema, generates a SQL query, runs it and returns the result (bounded to 5 reasoning steps / 20 s).
 4. The Chat Agent turns the raw result into a clear answer, using Markdown tables when useful.
 
-Both agents run on `qwen/qwen3-32b` via Groq, with low temperature (0 for SQL generation) for consistent, data-grounded answers. Model reasoning tags are stripped before the response is returned.
+Both agents run on `openai/gpt-oss-20b` via Groq, with low temperature (0 for SQL generation) for consistent, data-grounded answers. Model reasoning tags are stripped before the response is returned.
 
 ## Data model
 
