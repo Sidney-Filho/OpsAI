@@ -4,9 +4,9 @@ from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
 class ChatAgent:
-    def __init__(self, tools):
+    def __init__(self, tools, model: str):
         self.llm = ChatGroq(
-            model="openai/gpt-oss-120b",
+            model=model,
             temperature=0.1, # low temperature keeps answers factual
             api_key=os.getenv("GROQ_API_KEY")
         )
