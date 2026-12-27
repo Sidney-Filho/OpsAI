@@ -1,5 +1,5 @@
 import os
-from typing import Optional, Any
+from typing import Optional
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
@@ -20,13 +20,13 @@ async def lifespan(app: FastAPI):
     """Manages the app lifecycle (replaces startup_event)."""
     global agent
     try:
-        print("🚀 Initializing AI Orchestrator...")
+        print("Initializing AI Orchestrator...")
         agent = AIOrchestrator()
-        print("✅ AI agent ready")
+        print("AI agent ready")
         yield
     except Exception as e:
-        print(f"❌ Critical error during startup: {e}")
-        raise e
+        print(f"Critical error during startup: {e}")
+        raise
     finally:
         # Close connections here if needed
         print("Shutting down...")
@@ -84,7 +84,7 @@ async def chat(request: ChatRequest):
         )
 
     except Exception as e:
-        print(f"❌ Error processing message: {e}")
+        print(f"Error processing message: {e}")
         return ChatResponse(
             response="Sorry, something went wrong while processing your question.",
             success=False,
@@ -93,4 +93,4 @@ async def chat(request: ChatRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
