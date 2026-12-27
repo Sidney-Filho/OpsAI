@@ -5,10 +5,10 @@ from langchain_community.agent_toolkits.sql.toolkit import SQLDatabaseToolkit
 import os
 
 class SQLAgent:
-    def __init__(self, db_uri: str):
+    def __init__(self, db_uri: str, model: str):
         # Temperature 0 is key for accurate SQL
         self.llm = ChatGroq(
-            model="openai/gpt-oss-120b",
+            model=model,
             temperature=0,
             api_key=os.getenv("GROQ_API_KEY")
         )

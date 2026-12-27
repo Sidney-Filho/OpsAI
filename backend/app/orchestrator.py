@@ -3,13 +3,16 @@ from langchain_core.tools import StructuredTool
 from app.agents.chat_agent import ChatAgent
 from app.agents.sql_agent import SQLAgent
 
+DEFAULT_MODEL = "openai/gpt-oss-20b"
+
 class AIOrchestrator:
     def __init__(self):
         db_uri = os.getenv("SUPABASE_DB_URI")
+        model = os.getenv("GROQ_MODEL", DEFAULT_MODEL)
         
         # 1. Create the SQL executor
-        self.sql_executor = SQLAgent(db_uri)
-        
+        self.sql_executor = SQLAgent(db_uri, model)
+
         # 2. Define the database tool.
         # The 'description' is what tells the ChatAgent WHEN to use this tool.
         # StructuredTool reads the signature SQLAgent.run(question: str) and
@@ -27,7 +30,7 @@ class AIOrchestrator:
         )
         
         # 3. Create the ChatAgent with the list of tools
-        self.chat_agent = ChatAgent(tools=[sql_tool])
+        self.chat_agent = ChatAgent(tools=[sql_tool], model=model)
 
     def handle_message(self, message: str) -> str:
         """
