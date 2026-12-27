@@ -3,7 +3,7 @@ from langchain_core.tools import StructuredTool
 from app.agents.chat_agent import ChatAgent
 from app.agents.sql_agent import SQLAgent
 
-DEFAULT_MODEL = "openai/gpt-oss-120b"
+DEFAULT_MODEL = "openai/gpt-oss-20b"
 
 class AIOrchestrator:
     def __init__(self):
