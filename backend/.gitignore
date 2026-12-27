@@ -7,6 +7,8 @@ supabase
 .Python
 env/
 venv/
+.venv-test/
+.venv*
 ENV/
 build/
 dist/
